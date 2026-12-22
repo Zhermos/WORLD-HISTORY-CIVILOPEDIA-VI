@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark" data-font="royal">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CIVILOPEDIA VI — สรุปประวัติศาสตร์สากล ม.6 (ฉบับครบ 100% ทวนสอบกลางภาค 2/69)</title>
+  <link rel="stylesheet" href="assets/css/fonts.css" />
+  <link rel="stylesheet" href="assets/css/civ6-theme.css" />
+</head>
+<body>
+  <!-- Civilization VI Hex Grid & Compass Rose Astrolabe Backdrop -->
+  <div class="civ-backdrop" aria-hidden="true">
+    <div class="civ-hex-pattern"></div>
+    <svg class="civ-compass-watermark" viewBox="0 0 400 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="200" cy="200" r="190" stroke="#c9a24d" stroke-width="2" stroke-dasharray="6 6"/>
+      <circle cx="200" cy="200" r="160" stroke="#c9a24d" stroke-width="1.5"/>
+      <circle cx="200" cy="200" r="120" stroke="#c9a24d" stroke-width="1" stroke-dasharray="3 5"/>
+      <circle cx="200" cy="200" r="65" stroke="#c9a24d" stroke-width="1.5"/>
+      <path d="M200 10 L216 184 L390 200 L216 216 L200 390 L184 216 L10 200 L184 184 Z" stroke="#c9a24d" stroke-width="2" fill="rgba(201,162,77,0.08)"/>
+      <path d="M200 65 L209 191 L335 200 L209 209 L200 335 L191 209 L65 200 L191 191 Z" stroke="#c9a24d" stroke-width="1.2" transform="rotate(45 200 200)"/>
+    </svg>
+  </div>
+
+  <!-- Top Civilization VI HUD Bar -->
+  <header class="civ-hud">
+    <div class="hud-brand">
+      <button class="icon-btn" id="btnToggleSidebar" title="เปิด/ซ่อนแถบบทเรียน">☰</button>
+      <div class="hud-crest">VI</div>
+      <div class="hud-title-wrap">
+        <div class="hud-roman-title">WORLD HISTORY • CIVILOPEDIA VI</div>
+        <div class="hud-sub">สรุปประวัติศาสตร์สากล ม.6 (ครบทั้ง 9 PDF + 2 คลิปติวกลางภาค 2/69)</div>
+      </div>
+    </div>
+
+    <div class="hud-yields" id="hudYields">
+      <span class="yield-pill science" id="yieldScience" title="ความคืบหน้าสไลด์">🧪 สไลด์ 1/1</span>
+      <span class="yield-pill culture" id="yieldCulture" title="จำนวนอารยธรรมและบทเรียน">🎭 10 บท</span>
+      <span class="yield-pill faith" id="yieldExam" title="จุดเน้นออกสอบจากคลิปติว">🎯 เก็งสอบครบ</span>
+      <span class="yield-pill gold" id="yieldGold" title="คะแนนสะสมโหมดทดสอบ">🪙 0 XP</span>
+    </div>
+
+    <nav class="hud-modes" aria-label="โหมดการเรียนรู้">
+      <button class="mode-btn active" data-mode="slides" id="modeSlides">🏛️ สไลด์พรีเซนเทชัน</button>
+      <button class="mode-btn" data-mode="matrix" id="modeMatrix">📜 เทียบอารยธรรม & ไทม์ไลน์</button>
+      <button class="mode-btn" data-mode="quiz" id="modeQuiz">⚔️ ควิซ & Flashcards</button>
+    </nav>
+
+    <div class="hud-actions">
+      <button class="icon-btn" id="btnOpenSearch" title="ค้นหาด่วน Civilopedia (Ctrl+K หรือ /)">
+        🔍 ค้นหา <span class="kbd-hint">Ctrl+K</span>
+      </button>
+      <button class="icon-btn" id="btnAutoNotes" title="กางโน้ตเชิงลึกอัตโนมัติทุกสไลด์">
+        📖 โน้ตลึก: <span id="autoNotesState">ปิด</span>
+      </button>
+      <button class="icon-btn" id="btnFontToggle" title="คลิกเพื่อสลับชุดฟอนต์ภาษาไทย (4 สไตล์)">
+        🔤 <span id="fontLabel">ราชสำนัก Civ</span>
+      </button>
+      <button class="icon-btn" id="btnThemeToggle" title="สลับโหมดสี Navy & Gold / Parchment Map">
+        🗺️ <span id="themeLabel">โหมดแผนที่กระดาษ</span>
+      </button>
+      <button class="icon-btn" id="btnFullscreen" title="แสดงผลเต็มจอ">⛶</button>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <div class="app-shell" id="appShell">
+    <!-- Left Era & Civilization Selector -->
+    <aside class="civ-sidebar" id="civSidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-header-title">🧭 เลือกบท / อารยธรรม</span>
+        <span style="font-size:11px;color:var(--text-muted);" id="sidebarSlideCount"></span>
+      </div>
+      <div class="chapter-list" id="chapterList"></div>
+    </aside>
+
+    <!-- Main Stage -->
+    <main class="main-stage">
+      <div class="view-container" id="viewContainer"></div>
+
+      <!-- Bottom Civ VI Next Turn Navigation Dock -->
+      <footer class="civ-dock" id="civDock">
+        <div class="dock-left">
+          <button class="turn-btn secondary" id="btnPrevSlide">⬅ ย้อนกลับ</button>
+          <button class="icon-btn" id="btnToggleSlideNotes" title="กดปุ่ม N เพื่อเปิด/ปิดโน้ตเชิงลึกของสไลด์นี้">
+            📜 โน้ตเชิงลึก <span class="kbd-hint">N</span>
+          </button>
+          <button class="icon-btn" id="btnFogMode" title="กดปุ่ม F เพื่อซ่อนคีย์เวิร์ดฝึกทายคำตอบ (Fog of War)">
+            🌫️ Fog of War: <span id="fogState">ปิด</span> <span class="kbd-hint">F</span>
+          </button>
+        </div>
+
+        <div class="dock-progress-wrap">
+          <div class="dock-progress-label">
+            <span id="dockChapterLabel">บทที่ 0</span>
+            <span id="dockSlideCounter">สไลด์ 1 / 1</span>
+          </div>
+          <div class="dock-progress-bar">
+            <div class="dock-progress-fill" id="dockProgressFill"></div>
+          </div>
+        </div>
+
+        <div class="dock-right">
+          <button class="turn-btn" id="btnNextSlide">เทิร์นถัดไป • NEXT SLIDE ➔</button>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Civilopedia Quick Search Modal -->
+  <div class="modal-backdrop" id="searchModal" role="dialog" aria-modal="true" aria-label="ค้นหาด่วน Civilopedia">
+    <div class="civilopedia-modal">
+      <div class="search-bar-wrap">
+        <span style="font-size:20px;">📖</span>
+        <input type="text" class="search-input" id="searchInput" placeholder="ค้นหาใน Civilopedia... เช่น ฮัมมูราบี, คนอสซุส, ดินเลิสส์, กิบบอน, C5, ฟาเฉีย, เลขอารบิก..." autocomplete="off" />
+        <button class="icon-btn" id="btnCloseSearch">✕ ปิด (Esc)</button>
+      </div>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox Modal -->
+  <div class="modal-backdrop" id="lightboxModal" role="dialog" aria-modal="true">
+    <div class="lightbox-box">
+      <img id="lightboxImg" src="" alt="" />
+      <div id="lightboxCaption" style="margin-top:10px;font-weight:700;color:var(--gold-bright);"></div>
+      <div style="margin-top:10px;">
+        <button class="icon-btn" id="btnCloseLightbox">✕ ปิดหน้าต่างรูปภาพ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Offline Data & Engine Scripts (No fetch/CORS issues on file://) -->
+  <script src="assets/js/images.js"></script>
+  <script src="assets/js/data_part1.js"></script>
+  <script src="assets/js/data_part2.js"></script>
+  <script src="assets/js/data_part3.js"></script>
+  <script src="assets/js/data_study_tools.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
